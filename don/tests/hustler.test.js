@@ -45,18 +45,17 @@ describe('Hustler Market Intelligence', () => {
     });
 
     it('should lock watchMarkets to prevent concurrent executions', async () => {
-        axiosMock.get.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve({
+        axiosMock.get.mockResolvedValue({
             data: {
                 solana: { usd: 100, usd_24h_change: 1 },
                 bitcoin: { usd: 50000, usd_24h_change: 2 },
                 ethereum: { usd: 3000, usd_24h_change: 3 }
             }
-        }), 100)));
+        });
 
         const p1 = hustler.watchMarkets();
         const p2 = hustler.watchMarkets(); // Should exit early because isWatching = true
 
-        jest.advanceTimersByTime(100);
         await Promise.all([p1, p2]);
 
         expect(axiosMock.get).toHaveBeenCalledTimes(1);
